@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saturday Bot</title>
+  <style>
+    :root {
+      --sidebar: #171717;
+      --main: #212121;
+      --hover: #2f2f2f;
+      --bubble: #323232;
+      --text: #ececec;
+      --muted: #b4b4b4;
+      --border: #3e3e3e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--main);
+      color: var(--text);
+      display: flex;
+    }
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar);
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      flex-shrink: 0;
+    }
+    .new-chat {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .new-chat:hover { background: var(--hover); }
+    .history {
+      flex: 1;
+      margin-top: 16px;
+      overflow-y: auto;
+    }
+    .history p {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 8px 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--hover);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sidebar-footer {
+      padding: 10px 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .topbar span { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 8px; }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 0 24px;
+    }
+    .empty {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 600;
+    }
+    .row {
+      width: 100%;
+      max-width: 768px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      gap: 14px;
+    }
+    .row.user { justify-content: flex-end; }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      background: #10a37f;
+      color: #fff;
+    }
+    .row.user .avatar { background: #5436da; }
+    .content {
+      min-width: 0;
+      line-height: 1.7;
+      font-size: 16px;
+      white-space: pre-wrap;
+      padding-top: 4px;
+    }
+    .row.user .content {
+      background: var(--bubble);
+      padding: 10px 16px;
+      border-radius: 22px;
+      max-width: 70%;
+    }
+    .row.status .content { color: var(--muted); font-size: 14px; }
+    .composer-wrap {
+      padding: 0 16px 16px;
+    }
+    form {
+      max-width: 768px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background: var(--hover);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 8px 8px 8px 18px;
+    }
+    textarea {
+      flex: 1;
+      resize: none;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.5;
+      max-height: 160px;
+      padding: 8px 0;
+    }
+    #send {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: #fff;
+      color: #000;
+      cursor: pointer;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    #send:disabled { opacity: 0.35; cursor: not-allowed; }
+    .hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    @media (max-width: 720px) {
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <button class="new-chat" id="newChat" type="button">+ New chat</button>
+    <div class="history">
+      <p>Today</p>
+      <div class="history-item" id="historyTitle">New chat</div>
+    </div>
+    <div class="sidebar-footer">Saturday Bot</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">Saturday Bot <span>llama3.2:3b</span></div>
+    <div id="chat">
+      <div class="empty" id="empty">What can I help with?</div>
+    </div>
+    <div class="composer-wrap">
+      <form id="form">
+        <textarea id="input" rows="1" placeholder="Ask anything"></textarea>
+        <button id="send" type="submit">↑</button>
+      </form>
+      <p class="hint">Saturday Bot can make mistakes. Check important info.</p>
+    </div>
+  </main>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const empty = document.getElementById("empty");
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const send = document.getElementById("send");
+    const newChat = document.getElementById("newChat");
+    const historyTitle = document.getElementById("historyTitle");
+    let messages = [];
+
+    function addMessage(role, text) {
+      if (empty) empty.remove();
+      const row = document.createElement("div");
+      row.className = "row " + role;
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = role === "user" ? "U" : "S";
+      const content = document.createElement("div");
+      content.className = "content";
+      content.textContent = text;
+      if (role === "user") {
+        row.appendChild(content);
+      } else {
+        row.appendChild(avatar);
+        row.appendChild(content);
+      }
+      chat.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+      return row;
+    }
+
+    function resetChat() {
+      messages = [];
+      chat.innerHTML = '<div class="empty" id="empty">What can I help with?</div>';
+      historyTitle.textContent = "New chat";
+      input.value = "";
+      input.focus();
+    }
+
+    input.addEventListener("input", () => {
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, 160) + "px";
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    newChat.addEventListener("click", resetChat);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMessage("user", text);
+      messages.push({ role: "user", content: text });
+      if (messages.length === 1) historyTitle.textContent = text;
+      input.value = "";
+      input.style.height = "auto";
+      send.disabled = true;
+
+      const status = addMessage("status", "Thinking...");
+
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Request failed");
+        status.remove();
+        addMessage("bot", data.reply);
+        messages.push({ role: "assistant", content: data.reply });
+      } catch (err) {
+        status.remove();
+        addMessage("bot", "Could not reach the bot. Is Ollama running?");
+      } finally {
+        send.disabled = false;
+        input.focus();
+      }
+    });
+  </script>
+</body>
+</html>

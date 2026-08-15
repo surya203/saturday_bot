@@ -3,6 +3,17 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+#ignore conda env
+.conda/
+.conda-meta/
+.conda-env/
+.conda-env-meta/
+.conda-env-meta-meta/
+.conda-env-meta-meta-meta/
+.conda-env-meta-meta-meta-meta/
+.conda-env-meta-meta-meta-meta-meta/
+.conda-env-meta-meta-meta-meta-meta-meta/
+
 # C extensions
 *.so
 
